@@ -21,6 +21,7 @@
   },
   "scripts": {
     "dev": "npx @11ty/eleventy --serve",
+    "start": "eleventy --serve --port=8081",
     "test": "vitest run",
     "lint": "eslint assets/newsletter-submit.js tests/",
     "build": "eleventy",
