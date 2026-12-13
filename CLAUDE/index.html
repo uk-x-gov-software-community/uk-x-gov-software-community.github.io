@@ -1,34 +1,34 @@
 <h1 id="claude-md" tabindex="-1" class="govuk-heading-xl"><a class="app-link--heading govuk-link" href="#claude-md"><span>CLAUDE.md</span></a></h1>
 <p class="govuk-body">This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.</p>
 <h2 id="commands" tabindex="-1" class="govuk-heading-l"><a class="app-link--heading govuk-link" href="#commands"><span>Commands</span></a></h2>
-<pre class="app-code app-code--block app-code__language--bash" tabindex="0"><code><span class="app-code__comment"># Install dependencies</span>
-npm install
-
-<span class="app-code__comment"># Build the static site</span>
-npm run build
-
-<span class="app-code__comment"># Run local development server (port 8081)</span>
-npx @11ty/eleventy --serve --port=8081
-
-<span class="app-code__comment"># Build and run via Docker</span>
-npm run build:<span class="app-code__built_in">local</span>:docker
+<pre class="app-code app-code--block app-code__language--bash" tabindex="0"><code>npm install                                  <span class="app-code__comment"># install dependencies</span>
+npm run build                                <span class="app-code__comment"># build static site into _site/</span>
+npx @11ty/eleventy --serve --port=8081       <span class="app-code__comment"># local dev server (npm run dev uses default port 8080)</span>
+npm <span class="app-code__built_in">test</span>                                     <span class="app-code__comment"># vitest run (tests/**/*.test.js)</span>
+npx vitest run tests/newsletter-submit.test.js -t <span class="app-code__string">&quot;validateLink&quot;</span>   <span class="app-code__comment"># single file / single test</span>
+npm run lint                                 <span class="app-code__comment"># eslint on assets/newsletter-submit.js and tests/</span>
+npm run build:<span class="app-code__built_in">local</span>:docker                   <span class="app-code__comment"># build and run via Docker on 127.0.0.1:8081</span>
 </code></pre>
 
-<p class="govuk-body">There is no test or lint runner currently configured. When working as an agent in this repository, all code changes must be correctly linted and have unit tests before committing.</p>
+<p class="govuk-body">CI (<code class="app-code app-code--inline">.github/workflows/build.yaml</code>) runs <code class="app-code app-code--inline">npm ci &amp;&amp; npm run lint &amp;&amp; npm test &amp;&amp; npm run build</code> on push to <code class="app-code app-code--inline">main</code>, so lint and tests must pass before merging. When working as an agent here, code changes must be linted and covered by unit tests before committing. ESLint only covers the files listed in <code class="app-code app-code--inline">eslint.config.mjs</code>; add new JS files there if they should be linted.</p>
+<p class="govuk-body">Node version: 22.22.0 (<code class="app-code app-code--inline">.node-version</code>). <code class="app-code app-code--inline">package.json</code> uses <code class="app-code app-code--inline">&quot;type&quot;: &quot;module&quot;</code>.</p>
 <h2 id="architecture" tabindex="-1" class="govuk-heading-l"><a class="app-link--heading govuk-link" href="#architecture"><span>Architecture</span></a></h2>
-<p class="govuk-body">This is a static site built with <a href="https://www.11ty.dev/" class="govuk-link">Eleventy (11ty)</a> using the <a href="https://x-govuk.github.io/govuk-eleventy-plugin/" class="govuk-link">govuk-eleventy-plugin</a> for GOV.UK Design System styling and layout. Content is written in Markdown with Nunjucks (<code class="app-code app-code--inline">.njk</code>) for templates and includes.</p>
-<p class="govuk-body"><strong>Key files:</strong></p>
+<p class="govuk-body">Static site built with <a href="https://www.11ty.dev/" class="govuk-link">Eleventy 3</a> and <a href="https://x-govuk.github.io/govuk-eleventy-plugin/" class="govuk-link"><code class="app-code app-code--inline">@x-govuk/govuk-eleventy-plugin</code></a> v9, which supplies GOV.UK Design System layouts (<code class="app-code app-code--inline">page.njk</code> etc.), header/footer and Sass compilation. Content is Markdown, with Nunjucks as the template engine for Markdown, HTML and data files (set in <code class="app-code app-code--inline">.eleventy.js</code>).</p>
 <ul class="govuk-list govuk-list--bullet">
-<li><code class="app-code app-code--inline">.eleventy.js</code> — Eleventy config; sets up the govuk plugin, pass-through asset copies, and Nunjucks templating</li>
-<li><code class="app-code app-code--inline">_includes/</code> — Reusable Nunjucks components (cookie banner, nomination form, etc.) and SCSS/JS assets</li>
-<li><code class="app-code app-code--inline">sass/_settings.scss</code> — GOVUK frontend Sass overrides</li>
-<li><code class="app-code app-code--inline">assets/</code> — Static assets (images, logos, pre-built JS/CSS)</li>
+<li><code class="app-code app-code--inline">.eleventy.js</code> — plugin options (header logo, footer text, <code class="app-code app-code--inline">stylesheets: [&quot;/assets/application.css&quot;]</code>) and passthrough copies (<code class="app-code app-code--inline">assets/</code>, special-interest presentation PNGs). The custom stylesheet entry was accidentally dropped once (restored in #175), so keep it when editing plugin options.</li>
+<li><code class="app-code app-code--inline">assets/application.scss</code> — site Sass entry point; configures <code class="app-code app-code--inline">govuk-frontend</code> via <code class="app-code app-code--inline">@use &quot;pkg:govuk-frontend/...&quot;</code> and is compiled by the plugin to <code class="app-code app-code--inline">/assets/application.css</code>.</li>
+<li><code class="app-code app-code--inline">_includes/</code> — Nunjucks partials (cookie banner, nomination form).</li>
+<li>Root <code class="app-code app-code--inline">.md</code>/<code class="app-code app-code--inline">.njk</code> files are top-level pages; <code class="app-code app-code--inline">blog/YYYY/MM/*.md</code> are posts (front matter: <code class="app-code app-code--inline">layout: page.njk</code>, <code class="app-code app-code--inline">tags: post</code>, <code class="app-code app-code--inline">date</code>, <code class="app-code app-code--inline">excerpt</code>, <code class="app-code app-code--inline">author</code>), listed by <code class="app-code app-code--inline">blog/index.njk</code>; <code class="app-code app-code--inline">special-interest/</code> holds SIG pages and slides.</li>
+<li><code class="app-code app-code--inline">.eleventyignore</code> excludes non-content files (README, docs, etc.) from the build.</li>
 </ul>
-<p class="govuk-body"><strong>Content structure:</strong></p>
-<ul class="govuk-list govuk-list--bullet">
-<li>Root-level <code class="app-code app-code--inline">.md</code> files are top-level pages (e.g. <code class="app-code app-code--inline">events.md</code>, <code class="app-code app-code--inline">resources.md</code>)</li>
-<li><code class="app-code app-code--inline">blog/YYYY/MM/post.md</code> — Blog posts organised by date; <code class="app-code app-code--inline">blog/index.njk</code> renders the listing</li>
-<li><code class="app-code app-code--inline">special-interest/</code> — Special interest group content with sub-pages and presentation slides</li>
-</ul>
-<p class="govuk-body"><strong>Deployment:</strong> The site is hosted on GitHub Pages at https://uk-x-gov-software-community.github.io. Push to <code class="app-code app-code--inline">main</code> triggers a GitHub Actions workflow (<code class="app-code app-code--inline">.github/workflows/build.yaml</code>) that runs <code class="app-code app-code--inline">npm ci &amp;&amp; npm run build</code>, copies favicons into <code class="app-code app-code--inline">_site/assets/images/</code>, then deploys to GitHub Pages via the <code class="app-code app-code--inline">gh-pages</code> branch.</p>
-<p class="govuk-body"><strong>Node version:</strong> 22.22.0 (see <code class="app-code app-code--inline">.node-version</code>).</p>
+<h3 id="newsletter-submission-feature" tabindex="-1" class="govuk-heading-m"><a class="app-link--heading govuk-link" href="#newsletter-submission-feature"><span>Newsletter submission feature</span></a></h3>
+<p class="govuk-body">The only substantial JavaScript in the repo; full design notes are in <code class="app-code app-code--inline">docs/README.md</code>. It spans several pieces:</p>
+<ol class="govuk-list govuk-list--number">
+<li><code class="app-code app-code--inline">newsletter-submit.njk</code> / <code class="app-code app-code--inline">newsletter-submit-preview.njk</code> — form page and no-JS fallback preview page (pre-fills a GitHub new-issue URL).</li>
+<li><code class="app-code app-code--inline">assets/newsletter-submit.js</code> — browser ES module that drives the GitHub OAuth Device Flow; exports pure helpers (validation, payload/issue formatting) that <code class="app-code app-code--inline">tests/newsletter-submit.test.js</code> imports directly.</li>
+<li><code class="app-code app-code--inline">cloudflare-worker/worker.js</code> — CORS proxy for <code class="app-code app-code--inline">github.com/login/*</code> endpoints plus a <code class="app-code app-code--inline">/dispatch</code> route that checks org membership and fires <code class="app-code app-code--inline">repository_dispatch</code> with a GitHub App token. It is deployed by <code class="app-code app-code--inline">.github/workflows/deploy-cloudflare-worker.yaml</code> on changes under <code class="app-code app-code--inline">cloudflare-worker/</code>, and allowed origins are hard-coded in <code class="app-code app-code--inline">ALLOWED_ORIGINS</code>.</li>
+<li><code class="app-code app-code--inline">.github/workflows/newsletter-dispatch.yaml</code> — on <code class="app-code app-code--inline">newsletter-submission</code> dispatch, creates a sanitised issue in the private <code class="app-code app-code--inline">community-space</code> repo.</li>
+</ol>
+<p class="govuk-body">Changing the payload shape means updating the JS module, the worker, the workflow and the tests together.</p>
+<h2 id="deployment" tabindex="-1" class="govuk-heading-l"><a class="app-link--heading govuk-link" href="#deployment"><span>Deployment</span></a></h2>
+<p class="govuk-body">Push to <code class="app-code app-code--inline">main</code> → GitHub Actions builds, copies <code class="app-code app-code--inline">_site/assets/favicon.*</code> into <code class="app-code app-code--inline">_site/assets/images/</code>, and deploys <code class="app-code app-code--inline">_site</code> to the <code class="app-code app-code--inline">gh-pages</code> branch (custom domain <code class="app-code app-code--inline">www.uk-x-gov-software-community.org.uk</code>, also served at https://uk-x-gov-software-community.github.io).</p>
