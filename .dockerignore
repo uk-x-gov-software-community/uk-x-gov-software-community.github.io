@@ -1,3 +1,19 @@
+# Version control and CI
+.git
 .github
+
+# Dependencies and build output are produced inside the image
+node_modules
+_site
+
+# Secrets and local environment files
+.env*
+*.pem
+*.key
+
+# Not needed to serve the site
+cloudflare-worker
+tests
+.DS_Store
 Dockerfile
 .dockerignore
